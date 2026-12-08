@@ -159,11 +159,10 @@ class LabelledPropertyGraph(BaseModel):
         ]
 
     def add_triplet(self, triplet: Triplet) -> None:
-        """Add a triplet."""
+        """Add a triplet, replacing the stored relation when it already exists."""
         subj, rel, obj = triplet
-        if (subj.id, rel.id, obj.id) in self.triplets:
-            return
-
+        # The set deduplicates (source, label, target). Still replace the relation
+        # so upserts apply updated properties instead of keeping the first write.
         self.triplets.add((subj.id, rel.id, obj.id))
         self.nodes[subj.id] = subj
         self.nodes[obj.id] = obj
